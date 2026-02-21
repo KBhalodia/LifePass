@@ -1,41 +1,25 @@
-import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
-import "./globals.css"
-import { cn } from "@/lib/utils"
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
   subsets: ["latin"],
-})
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-})
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
-  title: "SwiftER — Emergency Intake System",
-  description:
-    "QR-based emergency room intake — create your profile once, get instant access to care.",
-  icons: { icon: "/favicon.ico" },
-}
+  title: "Swifter",
+  description: "QR-based ER intake prototype",
+};
 
 export default function RootLayout({
   children,
-}: {
-  children: React.ReactNode
-}) {
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={cn(
-          geistSans.variable,
-          geistMono.variable,
-          "font-sans min-h-screen bg-background"
-        )}
-      >
-        {children}
-      </body>
+    <html lang="en" className={inter.variable}>
+      <body className="min-h-screen font-sans antialiased">{children}</body>
     </html>
-  )
+  );
 }
