@@ -136,12 +136,12 @@ export default function ProfilePage() {
                 Phone: {patient.phone}
               </p>
             </div>
-            <Link href="/create">
+            <Link href="/edit">
               <Button variant="outline" size="sm" className="gap-2">
                 <Edit className="h-4 w-4" />
-                Edit Profile
-              </Button>
-            </Link>
+              Edit Profile
+            </Button>
+          </Link>
           </div>
         </div>
 

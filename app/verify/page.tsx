@@ -307,7 +307,11 @@ export default function VerifyPage() {
               {step === "complete" ? (
                 <CheckCircle2 className="h-4 w-4" />
               ) : (
+<<<<<<< HEAD
                 <CreditCard className="h-4 w-4" style={{ color: step === "id" || step === "verifying"  ? "white" : "#6b7280" }} />
+=======
+                <CreditCard className="h-4 w-4" style={{ color: step === "id" || step === "verifying" ? "white" : "#6b7280" }} />
+>>>>>>> origin/kavya-qr-intake
               )}
             </div>
           </div>

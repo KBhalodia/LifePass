@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { useState, useEffect } from "react"
+import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { supabase } from "@/lib/supabaseClient"
 import type { Patient } from "@/types/supabase"
@@ -20,7 +21,6 @@ import {
   LogIn,
 } from "lucide-react"
 
-// Dynamically import QRScanner to prevent SSR — html5-qrcode uses browser APIs
 const QRScanner = dynamic(() => import("@/components/scan/QRScanner"), {
   ssr: false,
   loading: () => (
@@ -39,13 +39,13 @@ type ScanState =
   | { status: "confirmed" }
 
 export default function ScanPageClient() {
+  const searchParams = useSearchParams()
   const [scanState, setScanState] = useState<ScanState>({ status: "idle" })
   const [manualId, setManualId] = useState("")
   const [isConfirming, setIsConfirming] = useState(false)
   const [staffUser, setStaffUser] = useState<{ id: string; email: string } | null>(null)
   const [authChecking, setAuthChecking] = useState(true)
 
-  // Check auth on mount
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
@@ -54,6 +54,14 @@ export default function ScanPageClient() {
       setAuthChecking(false)
     })
   }, [])
+
+  // Auto-lookup if ?id= param is present (from QR scan on phone)
+  useEffect(() => {
+    const idFromUrl = searchParams.get("id")
+    if (idFromUrl) {
+      lookupPatient(idFromUrl)
+    }
+  }, [searchParams])
 
   const lookupPatient = async (patientId: string) => {
     setScanState({ status: "loading", patientId })
@@ -76,6 +84,17 @@ export default function ScanPageClient() {
   }
 
   const handleScan = (decodedText: string) => {
+    // Handle both raw UUID and full URL formats
+    try {
+      const url = new URL(decodedText)
+      const idParam = url.searchParams.get("id")
+      if (idParam) {
+        lookupPatient(idParam)
+        return
+      }
+    } catch {
+      // Not a URL, treat as raw UUID
+    }
     lookupPatient(decodedText)
   }
 
@@ -98,14 +117,12 @@ export default function ScanPageClient() {
           action: "INTAKE_CONFIRMED",
           notes: `Intake confirmed via QR scan by ${staffUser.email}`,
         },
-      ])
+      ] as any)
 
       if (error) throw error
-
       setScanState({ status: "confirmed" })
     } catch (err) {
       console.error("Failed to log intake:", err)
-      // Non-blocking — show confirmed anyway since patient was found
       setScanState({ status: "confirmed" })
     } finally {
       setIsConfirming(false)
@@ -150,7 +167,6 @@ export default function ScanPageClient() {
       </div>
 
       <div className="mx-auto max-w-xl px-6 py-8 space-y-6">
-        {/* Auth warning */}
         {!staffUser && (
           <Alert variant="warning">
             <AlertCircle className="h-4 w-4" />
@@ -182,7 +198,6 @@ export default function ScanPageClient() {
 
             <QRScanner onScan={handleScan} />
 
-            {/* Manual entry */}
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-border" />
@@ -207,7 +222,6 @@ export default function ScanPageClient() {
               </Button>
             </form>
 
-            {/* Scan error */}
             {scanState.status === "error" && (
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
@@ -283,7 +297,7 @@ export default function ScanPageClient() {
 
         {/* ── CONFIRMED ── */}
         {scanState.status === "confirmed" && (
-          <div className="flex flex-col items-center gap-6 py-10 text-center animate-fade-in">
+          <div className="flex flex-col items-center gap-6 py-10 text-center">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
               <CheckCircle2 className="h-10 w-10 text-green-600" />
             </div>
@@ -296,11 +310,7 @@ export default function ScanPageClient() {
               </p>
             </div>
             <div className="flex w-full gap-3">
-              <Button
-                onClick={handleReset}
-                variant="outline"
-                className="flex-1 gap-2"
-              >
+              <Button onClick={handleReset} variant="outline" className="flex-1 gap-2">
                 <RotateCcw className="h-4 w-4" />
                 Scan Next Patient
               </Button>

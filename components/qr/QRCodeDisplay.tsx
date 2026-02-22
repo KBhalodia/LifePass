@@ -18,9 +18,13 @@ export default function QRCodeDisplay({ patientId, patientName }: QRCodeDisplayP
   useEffect(() => {
     if (!canvasRef.current || !patientId) return
 
+    // Use current host so it works on both localhost and phone over local network
+    const base = typeof window !== "undefined" ? window.location.origin : ""
+    const qrUrl = `${base}/scan?id=${patientId}`
+
     QRCode.toCanvas(
       canvasRef.current,
-      patientId, // QR encodes ONLY the UUID — no medical data
+      qrUrl,
       {
         width: 240,
         margin: 2,
@@ -64,14 +68,12 @@ export default function QRCodeDisplay({ patientId, patientName }: QRCodeDisplayP
 
   return (
     <div className="flex flex-col items-center">
-      {/* QR Card — dark background for contrast */}
       <div className="w-full rounded-2xl p-8 text-center text-white print:bg-white print:text-black" style={{ backgroundColor: "#1B4079" }}>
         <p className="mb-1 text-xs font-bold uppercase tracking-widest text-gray-300 print:text-gray-600">
           LifePass QR Code
         </p>
         <p className="mb-6 text-xl font-black">{patientName}</p>
 
-        {/* QR canvas */}
         <div className="flex justify-center">
           <div className="rounded-xl bg-white p-4 shadow-lg">
             <canvas
@@ -101,14 +103,8 @@ export default function QRCodeDisplay({ patientId, patientName }: QRCodeDisplayP
         )}
       </div>
 
-      {/* Action buttons */}
       <div className="mt-5 flex w-full gap-3 print:hidden">
-        <Button
-          variant="outline"
-          className="flex-1 gap-2"
-          onClick={handleDownload}
-          disabled={!isReady}
-        >
+        <Button variant="outline" className="flex-1 gap-2" onClick={handleDownload} disabled={!isReady}>
           <Download className="h-4 w-4" />
           Download PNG
         </Button>
