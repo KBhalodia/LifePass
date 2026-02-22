@@ -10,6 +10,16 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Loader2, AlertCircle, ArrowLeft } from "lucide-react"
 
+function isStrongPassword(pw: string) {
+  const strong =
+    pw.length >= 10 &&
+    /[a-z]/.test(pw) &&
+    /[A-Z]/.test(pw) &&
+    /\d/.test(pw) &&
+    /[^A-Za-z0-9]/.test(pw)
+
+  return strong
+}
 export default function SignupPage() {
   const router = useRouter()
 
@@ -21,6 +31,7 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [pwError, setPwError] = useState<string | null>(null)
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -33,6 +44,16 @@ export default function SignupPage() {
     }
 
     setLoading(true)
+
+    setPwError(null)
+
+if (!isStrongPassword(pw)) {
+  setPwError(
+    "Password must be at least 10 characters and include an uppercase letter, a lowercase letter, a number, and a symbol."
+  )
+  setLoading(false)
+  return
+}
 
     const { data, error: authError } = await supabase.auth.signUp({
       email: email.trim(),
@@ -97,6 +118,11 @@ export default function SignupPage() {
           <div className="space-y-2">
             <Label>Password</Label>
             <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} required />
+            {pwError && (
+    <p className="text-sm font-medium text-red-600">
+      {pwError}
+    </p>
+  )}
           </div>
 
           <div className="space-y-2">

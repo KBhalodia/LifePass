@@ -13,17 +13,21 @@ import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Loader2, CheckCircle2, AlertCircle, User, Phone, MapPin, Heart, Pill, FileText, ShieldCheck, Droplet } from "lucide-react"
 // ─── Schema ────────────────────────────────────────────────────────────────
+const optionalText = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  z.string().optional()
+)
 const patientSchema = z.object({
   full_name: z.string().min(2, "Full name is required"),
   dob: z.string().min(1, "Date of birth is required"),
   phone: z.string().min(7, "Phone number is required"),
   address: z.string().min(5, "Address is required"),
-  blood_type: z.string().optional(),
-  insurance_provider: z.string().min(1, "Insurance provider is required"),
-  insurance_member_id: z.string().min(1, "Insurance member ID is required"),
+  blood_type: optionalText,
+  insurance_provider: optionalText,
+  insurance_member_id: optionalText,
   emergency_contact_name: z.string().min(2, "Emergency contact name is required"),
   emergency_contact_phone: z.string().min(7, "Emergency contact phone is required"),
-  emergency_contact_relationship: z.string().min(2, "Emergency contact relationship is required"),
+  emergency_contact_relation: z.string().min(2, "Emergency contact relation is required"),
   allergies: z.string().min(1, "Please enter allergies or write 'None'"),
   medications: z.string().min(1, "Please enter medications or write 'None'"),
   conditions: z.string().min(1, "Please enter conditions or write 'None'"),
@@ -142,11 +146,11 @@ export default function PatientForm() {
             phone: data.phone,
             address: data.address,
             blood_type: data.blood_type || null,
-            insurance_provider: data.insurance_provider,
-            insurance_member_id: data.insurance_member_id,
+            insurance_provider: data.insurance_provider || null,
+            insurance_member_id: data.insurance_member_id || null,
             emergency_contact_name: data.emergency_contact_name,
             emergency_contact_phone: data.emergency_contact_phone,
-            emergency_contact_relationship: data.emergency_contact_relationship,
+            emergency_contact_relation: data.emergency_contact_relation,
             allergies: data.allergies,
             medications: data.medications,
             conditions: data.conditions,
@@ -156,10 +160,15 @@ export default function PatientForm() {
 
       router.push(`/profile`)
         } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to create profile"
-      setSubmitError(message)
-      setIsSubmitting(false)
-    }
+  // Supabase often throws objects (PostgrestError), not real Error instances
+  const message =
+    typeof err === "object" && err !== null && "message" in err
+      ? String((err as any).message)
+      : "Failed to create profile"
+
+  setSubmitError(message)
+  setIsSubmitting(false)
+}
   }
   if (authChecking) {
     return (
@@ -205,7 +214,7 @@ export default function PatientForm() {
             </Field>
             <Field
   label="Blood Type"
-  required
+  optional
   error={errors.blood_type?.message}
 >
   <select
@@ -268,14 +277,14 @@ export default function PatientForm() {
           </Field>
           <div className="sm:col-span-2">
             <Field
-              label="Relationship"
+              label="Relation"
               required
-              error={errors.emergency_contact_relationship?.message}
+              error={errors.emergency_contact_relation?.message}
             >
               <Input
-                {...register("emergency_contact_relationship")}
+                {...register("emergency_contact_relation")}
                 placeholder="Spouse, Parent, Sibling, Friend, etc."
-                className={errors.emergency_contact_relationship ? "border-red-500" : ""}
+                className={errors.emergency_contact_relation ? "border-red-500" : ""}
               />
             </Field>
           </div>
