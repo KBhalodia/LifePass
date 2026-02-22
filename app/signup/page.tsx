@@ -118,7 +118,6 @@ if (!isStrongPassword(pw)) {
 
           <div className="space-y-2">
             <Label>Password</Label>
-            <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} required />
             {pwError && (
     <p className="text-sm font-medium text-red-600">
       {pwError}
