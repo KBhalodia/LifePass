@@ -36,7 +36,7 @@ export default function ProfilePage() {
           .from("patients")
           .select("*")
           .eq("user_id", authUser.id)
-          .single()
+          .maybeSingle()
 
         if (patientError) {
           if (patientError.code === "PGRST116") {
@@ -161,7 +161,7 @@ export default function ProfilePage() {
             <div>
               <span className="font-medium text-muted-foreground">Emergency Contact: </span>
               <span className="text-gray-900">
-                {patient.emergency_contact_name} ({patient.emergency_contact_relationship})
+                {patient.emergency_contact_name} ({patient.emergency_contact_relation})
               </span>
             </div>
             <div>

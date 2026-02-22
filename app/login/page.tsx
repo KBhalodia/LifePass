@@ -31,23 +31,24 @@ export default function LoginPage() {
     if (authError) {
       setError(authError.message)
       setLoading(false)
-    } else if (data.user) {
-      // Check if user is a patient or staff
+      return
+    }
+
+    if (data.user) {
       const { data: patientData } = await supabase
         .from("patients")
         .select("id")
         .eq("user_id", data.user.id)
-        .single()
+        .maybeSingle()
 
       if (patientData) {
-        // Patient - redirect to profile
         router.push("/profile")
       } else {
-        // Staff - redirect to dashboard
         router.push("/dashboard")
       }
     }
   }
+
   return (
     <div className="flex min-h-screen items-center justify-center p-6 bg-[#D7DEDC]">
       <div className="w-full max-w-md">
@@ -66,7 +67,7 @@ export default function LoginPage() {
           <div className="mb-6">
             <h1 className="text-2xl font-bold tracking-tight text-[#0c0808]">
               Sign In
-              </h1>
+            </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Sign in to access your medical profile
             </p>
@@ -137,10 +138,10 @@ export default function LoginPage() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
-            <Link href="/signup" className="font-semibold hover:underline text-[#1B4079]">
+            <Link href="/signUp" className="font-semibold hover:underline text-[#1B4079]">
               Create account
             </Link>
-            </p>
+          </p>
         </div>
       </div>
     </div>
