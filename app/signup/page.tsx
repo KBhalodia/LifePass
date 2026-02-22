@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, AlertCircle, ArrowLeft } from "lucide-react"
+import { Loader2, AlertCircle, ArrowLeft, Eye, EyeOff } from "lucide-react"
 
 export default function SignupPage() {
   const router = useRouter()
@@ -18,6 +18,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState("")
   const [pw, setPw] = useState("")
   const [pw2, setPw2] = useState("")
+  const [showPw, setShowPw] = useState(false)
+  const [showPw2, setShowPw2] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -51,14 +53,13 @@ export default function SignupPage() {
       return
     }
 
-    // If email confirmations are ON, user won't be logged in yet.
     if (!data.session) {
       setSuccess("Account created! Please check your email to confirm your account.")
       setLoading(false)
       return
     }
 
-    router.push("/dashboard")
+    router.push("/verify")
   }
 
   return (
@@ -96,12 +97,44 @@ export default function SignupPage() {
 
           <div className="space-y-2">
             <Label>Password</Label>
-            <Input type="password" value={pw} onChange={(e) => setPw(e.target.value)} required />
+            <div className="relative">
+              <Input
+                type={showPw ? "text" : "password"}
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+                required
+                className="pr-11"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw(!showPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+              >
+                {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2">
             <Label>Confirm password</Label>
-            <Input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} required />
+            <div className="relative">
+              <Input
+                type={showPw2 ? "text" : "password"}
+                value={pw2}
+                onChange={(e) => setPw2(e.target.value)}
+                required
+                className="pr-11"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw2(!showPw2)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+              >
+                {showPw2 ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           {error && (

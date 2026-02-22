@@ -132,7 +132,7 @@ export default function PatientForm() {
       if (!userId) {
         throw new Error("Not authenticated")
       }
-      const { data: inserted, error } = await supabase
+      const { /*data: inserted,*/ error } = await supabase
         .from("patients")
         .insert([
           {
@@ -146,7 +146,7 @@ export default function PatientForm() {
             insurance_member_id: data.insurance_member_id,
             emergency_contact_name: data.emergency_contact_name,
             emergency_contact_phone: data.emergency_contact_phone,
-            emergency_contact_relationship: data.emergency_contact_relationship,
+            emergency_contact_relation: data.emergency_contact_relationship,
             allergies: data.allergies,
             medications: data.medications,
             conditions: data.conditions,
