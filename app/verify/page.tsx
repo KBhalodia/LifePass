@@ -3,10 +3,9 @@
 import { useState, useRef, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabaseClient"
-import { Loader2, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, AlertCircle, Camera, CheckCircle2, ArrowRight, ArrowLeft, User, CreditCard } from "lucide-react"
+import { Loader2, Heart, AlertCircle, Camera, CheckCircle2, ArrowRight, ArrowLeft, User, CreditCard } from "lucide-react"
 import Link from "next/link"
 
 type VerificationStep = "selfie" | "id" | "verifying" | "complete"
@@ -22,6 +21,7 @@ export default function VerifyPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
 
+  // ✅ ALL hooks before any early returns
   useEffect(() => {
     const checkAuth = async () => {
       const {
@@ -38,13 +38,19 @@ export default function VerifyPage() {
 
   useEffect(() => {
     return () => {
-      // Cleanup: stop camera stream when component unmounts
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop())
       }
     }
   }, [])
 
+  useEffect(() => {
+    if (!authChecking && step === "selfie" && !selfieUrl) {
+      startCamera()
+    }
+  }, [step, authChecking])
+
+  // ✅ Early return AFTER all hooks
   if (authChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -56,7 +62,7 @@ export default function VerifyPage() {
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" }, // Front camera for selfie
+        video: { facingMode: "user" },
       })
       if (videoRef.current) {
         videoRef.current.srcObject = stream
@@ -96,14 +102,18 @@ export default function VerifyPage() {
       }
 
       ctx.drawImage(video, 0, 0)
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          reject(new Error("Failed to capture photo"))
-          return
-        }
-        const url = URL.createObjectURL(blob)
-        resolve(url)
-      }, "image/jpeg", 0.9)
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error("Failed to capture photo"))
+            return
+          }
+          const url = URL.createObjectURL(blob)
+          resolve(url)
+        },
+        "image/jpeg",
+        0.9
+      )
     })
   }
 
@@ -143,11 +153,10 @@ export default function VerifyPage() {
     if (step === "selfie" && selfieUrl) {
       setStep("id")
       setError(null)
-      // Start camera for ID photo (back camera preferred)
       setTimeout(() => {
         navigator.mediaDevices
           .getUserMedia({
-            video: { facingMode: "environment" }, // Back camera for ID
+            video: { facingMode: "environment" },
           })
           .then((stream) => {
             if (videoRef.current) {
@@ -179,9 +188,6 @@ export default function VerifyPage() {
         throw new Error("Not authenticated")
       }
 
-      // Upload photos to Supabase Storage
-      // Note: You need to create a 'verification' storage bucket in Supabase Dashboard
-      // Storage → Create Bucket → Name: 'verification' → Public: true
       const selfieBlob = await fetch(selfieUrl!).then((r) => r.blob())
       const idBlob = await fetch(idPhotoUrl!).then((r) => r.blob())
 
@@ -194,7 +200,6 @@ export default function VerifyPage() {
       let selfiePublicUrl = selfieUrl
       let idPublicUrl = idPhotoUrl
 
-      // Try to upload to storage, but fall back to data URLs if bucket doesn't exist
       try {
         const { error: selfieError } = await supabase.storage
           .from("verification")
@@ -218,13 +223,9 @@ export default function VerifyPage() {
           idPublicUrl = publicUrl
         }
       } catch (storageError) {
-        // Storage bucket may not exist - use data URLs as fallback
         console.warn("Storage upload failed, using data URLs:", storageError)
       }
 
-      // For demo purposes, we'll mark as verified automatically
-      // In production, you'd use ML/AI to verify the photos match
-      // Update user metadata or create a verification record
       const { error: updateError } = await supabase.auth.updateUser({
         data: {
           verification_status: "verified",
@@ -238,7 +239,6 @@ export default function VerifyPage() {
       setStep("complete")
       setLoading(false)
 
-      // Redirect to form after a short delay
       setTimeout(() => {
         router.push("/create")
       }, 2000)
@@ -249,12 +249,6 @@ export default function VerifyPage() {
       setStep("id")
     }
   }
-
-  useEffect(() => {
-    if (step === "selfie" && !selfieUrl) {
-      startCamera()
-    }
-  }, [step])
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -273,9 +267,7 @@ export default function VerifyPage() {
             <div className="flex h-6 w-6 items-center justify-center rounded text-[10px] font-black text-white bg-[#1B4079]">
               <Heart className="h-4 w-4" />
             </div>
-            <span className="font-bold tracking-tight text-[#1B4079]">
-              LifePass
-            </span>
+            <span className="font-bold tracking-tight text-[#1B4079]">LifePass</span>
           </div>
         </div>
       </div>
@@ -285,30 +277,37 @@ export default function VerifyPage() {
         <div className="mb-8">
           <div className="flex items-center justify-center gap-2">
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                step === "selfie" || step === "id" || step === "verifying" || step === "complete"
-                  ? "text-white"
-                  : "bg-gray-200 text-gray-500"
-              }`}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-white"
+              style={{ backgroundColor: "#1B4079" }}
             >
-              {step !== "selfie" && selfieUrl ? (
+              {selfieUrl ? (
                 <CheckCircle2 className="h-4 w-4" />
               ) : (
                 <User className="h-4 w-4" />
               )}
             </div>
-            <div className={`h-1 w-16 ${step === "id" || step === "verifying" || step === "complete" ? "" : "bg-gray-200"}`} style={step === "id" || step === "verifying" || step === "complete" ? { backgroundColor: "#1B4079" } : {}} />
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                step === "id" || step === "verifying" || step === "complete"
-                  ? "text-white"
-                  : "bg-gray-200 text-gray-500"
-              }`}
+              className="h-1 w-16"
+              style={{
+                backgroundColor:
+                  step === "id" || step === "verifying" || step === "complete"
+                    ? "#1B4079"
+                    : "#e5e7eb",
+              }}
+            />
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-full text-white"
+              style={{
+                backgroundColor:
+                  step === "id" || step === "verifying" || step === "complete"
+                    ? "#1B4079"
+                    : "#e5e7eb",
+              }}
             >
               {step === "complete" ? (
                 <CheckCircle2 className="h-4 w-4" />
               ) : (
-                <CreditCard className="h-4 w-4" />
+                <CreditCard className="h-4 w-4" style={{ color: step === "id" || step === "verifying" || step === "complete" ? "white" : "#6b7280" }} />
               )}
             </div>
           </div>
@@ -340,12 +339,7 @@ export default function VerifyPage() {
             {!selfieUrl ? (
               <div className="space-y-4">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl border-2 border-border bg-black">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    className="h-full w-full object-cover"
-                  />
+                  <video ref={videoRef} autoPlay playsInline className="h-full w-full object-cover" />
                 </div>
                 <Button onClick={handleCaptureSelfie} className="w-full gap-2" size="lg">
                   <Camera className="h-4 w-4" />
@@ -394,12 +388,7 @@ export default function VerifyPage() {
             {!idPhotoUrl ? (
               <div className="space-y-4">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl border-2 border-border bg-black">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    className="h-full w-full object-cover"
-                  />
+                  <video ref={videoRef} autoPlay playsInline className="h-full w-full object-cover" />
                 </div>
                 <Button onClick={handleCaptureId} className="w-full gap-2" size="lg">
                   <Camera className="h-4 w-4" />

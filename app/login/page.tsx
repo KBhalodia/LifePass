@@ -40,11 +40,11 @@ export default function LoginPage() {
         .select("id")
         .eq("user_id", data.user.id)
         .maybeSingle()
-
+    
       if (patientData) {
-        router.push("/profile")
+        router.push("/profile")  // existing patient → see their profile
       } else {
-        router.push("/dashboard")
+        router.push("/create")   // new user → fill out medical form
       }
     }
   }

@@ -203,13 +203,26 @@ export default function PatientForm() {
               className={errors.phone ? "border-red-500 focus-visible:ring-er-red" : ""}
               />
             </Field>
-            <Field label="Blood Type" optional error={errors.blood_type?.message}>
-              <Input
-                {...register("blood_type")}
-                placeholder="A+, B-, O+, AB+, etc."
-                className={errors.blood_type ? "border-red-500 focus-visible:ring-er-red" : ""}            
-                />
-          </Field>
+            <Field
+  label="Blood Type"
+  required
+  error={errors.blood_type?.message}
+>
+  <select
+    {...register("blood_type")}
+    className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+  >
+    <option value="">Select blood type</option>
+    <option value="A+">A+</option>
+    <option value="A-">A-</option>
+    <option value="B+">B+</option>
+    <option value="B-">B-</option>
+    <option value="AB+">AB+</option>
+    <option value="AB-">AB-</option>
+    <option value="O+">O+</option>
+    <option value="O-">O-</option>
+  </select>
+</Field>
           <div className="sm:col-span-2">
             <Field label="Address" required error={errors.address?.message}>
               <Input
