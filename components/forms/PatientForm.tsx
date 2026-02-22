@@ -150,11 +150,7 @@ export default function PatientForm() {
             insurance_member_id: data.insurance_member_id || null,
             emergency_contact_name: data.emergency_contact_name,
             emergency_contact_phone: data.emergency_contact_phone,
-<<<<<<< HEAD
             emergency_contact_relation: data.emergency_contact_relation,
-=======
-            emergency_contact_relation: data.emergency_contact_relationship,
->>>>>>> origin/kavya-qr-intake
             allergies: data.allergies,
             medications: data.medications,
             conditions: data.conditions,
