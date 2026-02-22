@@ -106,7 +106,7 @@ export default function QRCodeDisplay({ patientId, patientName }: QRCodeDisplayP
       <div className="mt-5 flex w-full gap-3 print:hidden">
         <Button variant="outline" className="flex-1 gap-2" onClick={handleDownload} disabled={!isReady}>
           <Download className="h-4 w-4" />
-          Download PNG
+          Add To Wallet
         </Button>
         <Button
           style={{ backgroundColor: "#1B4079", color: "white" }}
