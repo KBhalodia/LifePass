@@ -1,149 +1,149 @@
+"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { supabase } from "@/lib/supabaseClient"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { ArrowRight, QrCode, Scan, Shield, Zap } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Loader2, AlertCircle, Eye, EyeOff, Heart } from "lucide-react"
 
-export default function HomePage() {
+export default function LoginPage() {
+  const router = useRouter()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [showPw, setShowPw] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
+
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    })
+
+    if (authError) {
+      setError(authError.message)
+      setLoading(false)
+    } else if (data.user) {
+      // Check if user is a patient or staff
+      const { data: patientData } = await supabase
+        .from("patients")
+        .select("id")
+        .eq("user_id", data.user.id)
+        .single()
+
+      if (patientData) {
+        // Patient - redirect to profile
+        router.push("/profile")
+      } else {
+        // Staff - redirect to dashboard
+        router.push("/dashboard")
+      }
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-white">
-      {/* Nav */}
-      <nav className="sticky top-0 z-50 border-b border-border/60 bg-white/80 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-er-red text-white text-sm font-black">
-              +
+    <div className="flex min-h-screen items-center justify-center p-6 bg-[#D7DEDC]">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <div className="mb-8 flex items-center justify-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl text-2xl font-bold text-white bg-[#1B4079]">
+            <Heart className="h-6 w-6" />
+          </div>
+          <span className="text-2xl font-bold tracking-tight text-[#1B4079]">
+            LifePass
+          </span>
+        </div>
+
+        {/* Login Card */}
+        <div className="rounded-xl bg-white p-8 shadow-lg">
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold tracking-tight text-[#0c0808]">
+              Sign In
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Sign in to access your medical profile
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email address</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+                autoComplete="email"
+                className="w-full"
+              />
             </div>
-            <span className="text-lg font-black tracking-tight text-gray-900">
-              Swift<span className="text-er-red">ER</span>
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/login">
-              <Button variant="ghost" size="sm">
-                Staff Login
-              </Button>
-            </Link>
-            <Link href="/create">
-              <Button size="sm">Create Profile</Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-5xl px-6 py-24 text-center">
-        <Badge variant="danger" className="mb-6 text-xs">
-          🏥 Built for Emergency Rooms
-        </Badge>
-        <h1 className="mx-auto max-w-3xl text-5xl font-black tracking-tight text-gray-900 leading-[1.1]">
-          ER check-in in{" "}
-          <span className="text-er-red">under 10 seconds.</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground leading-relaxed">
-          Create your medical profile once. Get a QR code. When you arrive at
-          any ER, staff scan it and instantly see your full intake record — no
-          paperwork, no delays.
-        </p>
-        <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          <Link href="/create">
-            <Button size="lg" className="gap-2 px-8">
-              Create My Profile
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-          <Link href="/login">
-            <Button size="lg" variant="outline" className="gap-2 px-8">
-              Hospital Staff Login
-            </Button>
-          </Link>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="border-y border-border/60 bg-gray-50 py-20">
-        <div className="mx-auto max-w-5xl px-6">
-          <p className="mb-12 text-center text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            How It Works
-          </p>
-          <div className="grid gap-8 sm:grid-cols-3">
-            {[
-              {
-                icon: <QrCode className="h-5 w-5" />,
-                step: "01",
-                title: "Create your profile",
-                desc: "Fill in your medical history, insurance, and emergency contacts once. Takes 2 minutes.",
-              },
-              {
-                icon: <Shield className="h-5 w-5" />,
-                step: "02",
-                title: "Get your QR code",
-                desc: "A unique QR code is generated. It contains only your ID — never your sensitive data.",
-              },
-              {
-                icon: <Scan className="h-5 w-5" />,
-                step: "03",
-                title: "Instant ER access",
-                desc: "Staff scan your code. Your full record appears in seconds. Intake is done.",
-              },
-            ].map((item) => (
-              <div key={item.step} className="rounded-xl border border-border bg-white p-6">
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-er-red-light text-er-red">
-                    {item.icon}
-                  </div>
-                  <span className="font-mono text-xs font-bold text-muted-foreground">
-                    {item.step}
-                  </span>
-                </div>
-                <h3 className="mb-2 font-bold text-gray-900">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPw ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  autoComplete="current-password"
+                  className="w-full pr-11"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw(!showPw)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  tabIndex={-1}
+                >
+                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
 
-      {/* Stats bar */}
-      <section className="py-16">
-        <div className="mx-auto max-w-5xl px-6">
-          <div className="grid grid-cols-3 gap-8 text-center">
-            {[
-              { value: "~8 min", label: "Avg. manual intake time" },
-              { value: "<10 sec", label: "SwiftER intake time" },
-              { value: "Zero", label: "Re-entry of patient data" },
-            ].map((stat) => (
-              <div key={stat.label}>
-                <p className="text-3xl font-black text-er-red">{stat.value}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-      {/* CTA */}
-      <section className="mx-auto max-w-5xl px-6 pb-24">
-        <div className="rounded-2xl bg-er-navy p-12 text-center text-white">
-          <Zap className="mx-auto mb-4 h-8 w-8 text-er-red" />
-          <h2 className="mb-3 text-3xl font-black tracking-tight">
-            Ready in 2 minutes.
-          </h2>
-          <p className="mb-8 text-gray-400">
-            Build your profile now. It could save your life.
-          </p>
-          <Link href="/create">
-            <Button size="lg" className="gap-2 px-10">
-              Create Free Profile
-              <ArrowRight className="h-4 w-4" />
+            <Button
+              type="submit"
+              className="w-full rounded-xl"
+              size="lg"
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Signing in…
+                </>
+              ) : (
+                "Sign In"
+              )}
             </Button>
-          </Link>
-        </div>
-      </section>
+          </form>
 
-      {/* Footer */}
-      <footer className="border-t border-border/60 py-8 text-center text-xs text-muted-foreground">
-        <p>SwiftER — Hackathon Prototype. Not for clinical use.</p>
-      </footer>
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link href="/signup" className="font-semibold hover:underline text-[#1B4079]">
+              Create account
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   )
 }

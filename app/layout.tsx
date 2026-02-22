@@ -8,8 +8,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Swifter",
-  description: "QR-based ER intake prototype",
+  title: "LifePass",
+  description: "QR-based ER checkIn prototype",
 };
 
 export default function RootLayout({

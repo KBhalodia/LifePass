@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic"
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { supabase } from "@/lib/supabaseClient"
 import type { Patient } from "@/types/supabase"
@@ -40,7 +39,6 @@ type ScanState =
   | { status: "confirmed" }
 
 export default function ScanPageClient() {
-  const router = useRouter()
   const [scanState, setScanState] = useState<ScanState>({ status: "idle" })
   const [manualId, setManualId] = useState("")
   const [isConfirming, setIsConfirming] = useState(false)

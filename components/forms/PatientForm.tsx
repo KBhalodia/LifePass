@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -11,19 +11,19 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Loader2, CheckCircle2, AlertCircle, User, Phone, MapPin, Heart, Pill, FileText, ShieldCheck } from "lucide-react"
-
+import { Loader2, CheckCircle2, AlertCircle, User, Phone, MapPin, Heart, Pill, FileText, ShieldCheck, Droplet } from "lucide-react"
 // ─── Schema ────────────────────────────────────────────────────────────────
 const patientSchema = z.object({
   full_name: z.string().min(2, "Full name is required"),
   dob: z.string().min(1, "Date of birth is required"),
   phone: z.string().min(7, "Phone number is required"),
   address: z.string().min(5, "Address is required"),
-  insurance_provider: z.string().optional(),
-  insurance_member_id: z.string().optional(),
+  blood_type: z.string().optional(),
+  insurance_provider: z.string().min(1, "Insurance provider is required"),
+  insurance_member_id: z.string().min(1, "Insurance member ID is required"),
   emergency_contact_name: z.string().min(2, "Emergency contact name is required"),
   emergency_contact_phone: z.string().min(7, "Emergency contact phone is required"),
+  emergency_contact_relationship: z.string().min(2, "Emergency contact relationship is required"),
   allergies: z.string().min(1, "Please enter allergies or write 'None'"),
   medications: z.string().min(1, "Please enter medications or write 'None'"),
   conditions: z.string().min(1, "Please enter conditions or write 'None'"),
@@ -50,8 +50,7 @@ function Field({
       <div className="flex items-center gap-2">
         <Label>
           {label}
-          {required && <span className="ml-1 text-er-red">*</span>}
-        </Label>
+          {required && <span className="ml-1" style={{ color: "#1B4079" }}>*</span>}        </Label>
         {optional && (
           <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wide">
             Optional
@@ -60,7 +59,7 @@ function Field({
       </div>
       {children}
       {error && (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-er-red">
+        <p className="flex items-center gap-1.5 text-xs font-medium" style={{ color: "#1B4079" }}>
           <AlertCircle className="h-3 w-3" />
           {error}
         </p>
@@ -81,8 +80,8 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-center gap-3 pb-4 pt-2">
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-er-red-light text-er-red">
-        {icon}
+     <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ backgroundColor: "#85c2df", color: "#1B4079" }}>        
+      {icon}
       </div>
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
@@ -99,6 +98,23 @@ export default function PatientForm() {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [authChecking, setAuthChecking] = useState(true)
+  const [userId, setUserId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!user) {
+        router.push("/signup")
+        return
+      }
+      setUserId(user.id)
+      setAuthChecking(false)
+    }
+    checkAuth()
+  }, [router])
 
   const {
     register,
@@ -113,34 +129,44 @@ export default function PatientForm() {
     setSubmitError(null)
 
     try {
+      if (!userId) {
+        throw new Error("Not authenticated")
+      }
       const { data: inserted, error } = await supabase
         .from("patients")
         .insert([
           {
+            user_id: userId,
             full_name: data.full_name,
             dob: data.dob,
             phone: data.phone,
             address: data.address,
-            insurance_provider: data.insurance_provider || null,
-            insurance_member_id: data.insurance_member_id || null,
+            blood_type: data.blood_type || null,
+            insurance_provider: data.insurance_provider,
+            insurance_member_id: data.insurance_member_id,
             emergency_contact_name: data.emergency_contact_name,
             emergency_contact_phone: data.emergency_contact_phone,
+            emergency_contact_relationship: data.emergency_contact_relationship,
             allergies: data.allergies,
             medications: data.medications,
             conditions: data.conditions,
           },
         ])
-        .select("id")
-        .single()
-
       if (error) throw error
 
-      router.push(`/id/${inserted.id}`)
-    } catch (err: unknown) {
+      router.push(`/profile`)
+        } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Failed to create profile"
       setSubmitError(message)
       setIsSubmitting(false)
     }
+  }
+  if (authChecking) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin" style={{ color: "#1B4079" }} />
+      </div>
+    )
   }
 
   return (
@@ -174,15 +200,22 @@ export default function PatientForm() {
               type="tel"
               {...register("phone")}
               placeholder="+1 (555) 000-0000"
-              className={errors.phone ? "border-er-red focus-visible:ring-er-red" : ""}
-            />
+              className={errors.phone ? "border-red-500 focus-visible:ring-er-red" : ""}
+              />
+            </Field>
+            <Field label="Blood Type" optional error={errors.blood_type?.message}>
+              <Input
+                {...register("blood_type")}
+                placeholder="A+, B-, O+, AB+, etc."
+                className={errors.blood_type ? "border-red-500 focus-visible:ring-er-red" : ""}            
+                />
           </Field>
           <div className="sm:col-span-2">
             <Field label="Address" required error={errors.address?.message}>
               <Input
                 {...register("address")}
                 placeholder="123 Main St, Chicago, IL 60601"
-                className={errors.address ? "border-er-red focus-visible:ring-er-red" : ""}
+                className={errors.address ? "border-red-500 focus-visible:ring-er-red" : ""}
               />
             </Field>
           </div>
@@ -209,7 +242,7 @@ export default function PatientForm() {
             />
           </Field>
           <Field
-            label="Contact Phone"
+            label="Contact Phone Number"
             required
             error={errors.emergency_contact_phone?.message}
           >
@@ -220,6 +253,19 @@ export default function PatientForm() {
               className={errors.emergency_contact_phone ? "border-er-red" : ""}
             />
           </Field>
+          <div className="sm:col-span-2">
+            <Field
+              label="Relationship"
+              required
+              error={errors.emergency_contact_relationship?.message}
+            >
+              <Input
+                {...register("emergency_contact_relationship")}
+                placeholder="Spouse, Parent, Sibling, Friend, etc."
+                className={errors.emergency_contact_relationship ? "border-red-500" : ""}
+              />
+            </Field>
+          </div>
         </div>
       </div>
 
@@ -262,7 +308,7 @@ export default function PatientForm() {
             {...register("allergies")}
             placeholder={`Examples:\n• Penicillin — anaphylaxis\n• Latex\n• Shellfish\n\nWrite "None" if no known allergies`}
             rows={4}
-            className={errors.allergies ? "border-er-red" : ""}
+            className={errors.allergies ? "border-red-500" : ""}
           />
         </Field>
         <Field
@@ -274,7 +320,7 @@ export default function PatientForm() {
             {...register("medications")}
             placeholder={`Examples:\n• Metformin 500mg — twice daily\n• Lisinopril 10mg — once daily\n\nWrite "None" if not taking any`}
             rows={4}
-            className={errors.medications ? "border-er-red" : ""}
+            className={errors.medications ? "border-red-500" : ""}
           />
         </Field>
         <Field
@@ -286,7 +332,7 @@ export default function PatientForm() {
             {...register("conditions")}
             placeholder={`Examples:\n• Type 2 Diabetes\n• Hypertension\n• Asthma\n\nWrite "None" if none`}
             rows={4}
-            className={errors.conditions ? "border-er-red" : ""}
+            className={errors.conditions ? "border-red-500" : ""}
           />
         </Field>
       </div>

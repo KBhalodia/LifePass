@@ -45,7 +45,7 @@ export default function QRCodeDisplay({ patientId, patientName }: QRCodeDisplayP
     if (!canvasRef.current) return
     const url = canvasRef.current.toDataURL("image/png")
     const a = document.createElement("a")
-    a.download = `SwiftER-${patientId.slice(0, 8)}.png`
+    a.download = `LifePass-${patientId.slice(0, 8)}.png`
     a.href = url
     a.click()
   }
@@ -65,9 +65,9 @@ export default function QRCodeDisplay({ patientId, patientName }: QRCodeDisplayP
   return (
     <div className="flex flex-col items-center">
       {/* QR Card — dark background for contrast */}
-      <div className="w-full rounded-2xl bg-er-navy p-8 text-center text-white print:bg-white print:text-black">
-        <p className="mb-1 text-xs font-bold uppercase tracking-widest text-gray-400 print:text-gray-600">
-          ER Access QR Code
+      <div className="w-full rounded-2xl p-8 text-center text-white print:bg-white print:text-black" style={{ backgroundColor: "#1B4079" }}>
+        <p className="mb-1 text-xs font-bold uppercase tracking-widest text-gray-300 print:text-gray-600">
+          LifePass QR Code
         </p>
         <p className="mb-6 text-xl font-black">{patientName}</p>
 
@@ -76,11 +76,14 @@ export default function QRCodeDisplay({ patientId, patientName }: QRCodeDisplayP
           <div className="rounded-xl bg-white p-4 shadow-lg">
             <canvas
               ref={canvasRef}
+              width={240}
+              height={240}
               className={`transition-opacity duration-300 ${isReady ? "opacity-100" : "opacity-0"}`}
+              style={{ display: isReady ? "block" : "none" }}
             />
             {!isReady && (
               <div className="flex h-[240px] w-[240px] items-center justify-center">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-er-red" />
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200" style={{ borderTopColor: "#1B4079" }} />
               </div>
             )}
           </div>
@@ -110,7 +113,7 @@ export default function QRCodeDisplay({ patientId, patientName }: QRCodeDisplayP
           Download PNG
         </Button>
         <Button
-          variant="navy"
+          style={{ backgroundColor: "#1B4079", color: "white" }}
           className="flex-1 gap-2"
           onClick={handlePrint}
           disabled={!isReady}

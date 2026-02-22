@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 220 20% 10%;
+    --background: 215 11% 84%;
+    --foreground: 0 0% 3%;
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 10%;
+    --card-foreground: 0 0% 3%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 10%;
-    --primary: 14 62% 47%;
+    --popover-foreground: 0 0% 3%;
+    --primary: 217 64% 28%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 220 20% 20%;
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 10% 50%;
-    --accent: 220 14% 94%;
-    --accent-foreground: 220 20% 10%;
+    --secondary: 199 58% 70%;
+    --secondary-foreground: 0 0% 3%;
+    --muted: 215 11% 90%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 199 58% 85%;
+    --accent-foreground: 0 0% 3%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 14 62% 47%;
-    --radius: 0.6rem;
+    --border: 215 11% 80%;
+    --input: 215 11% 80%;
+    --ring: 217 64% 28%;
+    --radius: 0.75rem;
   }
 }
 
@@ -67,7 +67,7 @@
   padding: 8px 0 0 !important;
 }
 #qr-reader__dashboard_section_csr button {
-  background: #C84B2F !important;
+  background: #1B4079 !important;
   color: white !important;
   border: none !important;
   border-radius: 8px !important;
@@ -77,7 +77,7 @@
   font-size: 0.875rem !important;
 }
 #qr-reader__dashboard_section_csr button:hover {
-  background: #A33A21 !important;
+  background: #15305a !important;
 }
 #qr-reader__status_span {
   font-size: 0.8rem !important;

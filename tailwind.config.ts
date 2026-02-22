@@ -50,15 +50,11 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        er: {
-          red: "#C84B2F",
-          "red-dark": "#A33A21",
-          "red-light": "#F5E8E4",
-          navy: "#111827",
-          teal: "#0E7490",
-          "teal-light": "#CFFAFE",
-          green: "#166534",
-          "green-light": "#DCFCE7",
+        lifepass: {
+          "primary-dark": "#0c0808",
+          "primary-blue": "#1B4079",
+          "secondary-blue": "#85c2df",
+          background: "#D7DEDC",
         },
       },
       borderRadius: {
